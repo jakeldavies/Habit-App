@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>On Top Habit Tracker</title>
+  <style>
+    :root{
+      --bg:#09090b; --card:#18181b; --card2:#0f0f12; --border:#27272a; --text:#f4f4f5;
+      --muted:#a1a1aa; --red:#b91c1c; --red2:#7f1d1d; --green:#10b981; --yellow:#f59e0b; --orange:#f97316;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:480px;margin:0 auto;padding:18px 14px 28px}
+    .row{display:flex;gap:10px;align-items:center}
+    .between{justify-content:space-between}
+    .title{font-size:34px;font-weight:700;letter-spacing:-0.02em;margin:4px 0}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--muted)}
+    .sub{font-size:14px;color:var(--muted)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px;margin:0 0 14px}
+    .btn{background:var(--card2);color:var(--text);border:1px solid #3f3f46;border-radius:16px;padding:10px 12px;font-size:14px}
+    .btn:disabled{opacity:.45}
+    .btn.red{background:var(--red);border-color:var(--red);color:white}
+    .btn.small{padding:8px 10px;font-size:13px}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--border);font-size:13px}
+    .status-great{background:rgba(16,185,129,.15);color:#d1fae5;border-color:#065f46}
+    .status-good{background:rgba(245,158,11,.16);color:#fef3c7;border-color:#92400e}
+    .status-okay{background:rgba(249,115,22,.16);color:#ffedd5;border-color:#9a3412}
+    .status-reset{background:rgba(185,28,28,.18);color:#fecaca;border-color:#7f1d1d}
+    input[type="date"], input[type="text"], textarea{
+      width:100%;background:var(--card2);color:var(--text);border:1px solid #3f3f46;border-radius:16px;
+      padding:12px 14px;font-size:14px
+    }
+    textarea{min-height:110px;resize:vertical}
+    .label{font-size:13px;color:#d4d4d8;margin:0 0 8px}
+    .progress{height:10px;background:#27272a;border-radius:999px;overflow:hidden}
+    .progress > div{height:100%;background:#dc2626;width:0}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .habit{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;padding:14px;border:1px solid var(--border);border-radius:18px;background:var(--card2);color:var(--text);font-size:14px}
+    .habit.done{background:rgba(127,29,29,.35);border-color:#7f1d1d}
+    .habit-left{display:flex;gap:10px;align-items:center}
+    .icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#27272a;font-size:15px}
+    .habit.done .icon{background:#7f1d1d}
+    .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .day{border:1px solid var(--border);border-radius:14px;background:var(--card2);padding:8px 4px;text-align:center;font-size:12px;color:var(--muted)}
+    .day.active{border-color:white;background:#27272a;color:white}
+    .day strong{display:block;font-size:15px;color:white;margin:3px 0}
+    .statsgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:14px}
+    .stat .k{font-size:12px;color:var(--muted)}
+    .stat .v{font-size:28px;font-weight:700;margin-top:4px}
+    .hidden{display:none}
+    .mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row between">
+      <div>
+        <div class="eyebrow">Daily reset</div>
+        <div class="title">On Top</div>
+      </div>
+      <div class="row">
+        <button id="togglePageBtn" class="btn">Stats</button>
+        <button id="resetBtn" class="btn">Reset</button>
+      </div>
+    </div>
+    <div id="dateLabel" class="sub"></div>
+
+    <div id="trackerPage">
+      <div class="card">
+        <div class="row between">
+          <div style="font-weight:600">Day entry</div>
+          <div id="statusPill" class="pill">Reset · 0/7</div>
+        </div>
+
+        <div class="mt12">
+          <div class="label">Select date</div>
+          <input id="dateInput" type="date" />
+        </div>
+
+        <div class="grid2 mt12">
+          <button id="saveBtn" class="btn red">Save this day</button>
+          <button id="editBtn" class="btn">Edit saved day</button>
+        </div>
+
+        <div class="progress mt12"><div id="progressBar"></div></div>
+        <div class="row between mt10">
+          <div id="scoreMessage" class="sub">Reset and keep moving</div>
+          <div class="sub">Target: 4+</div>
+        </div>
+        <div id="saveMessage" class="sub mt10"></div>
+        <div id="lockMessage" class="sub mt8"></div>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <div style="font-weight:600">Week</div>
+        </div>
+        <div id="weekStrip" class="week mt12"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px">Daily habits</div>
+        <div id="habitsWrap" style="display:grid;gap:10px"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px">Anchors</div>
+        <div>
+          <div class="label">Morning drink</div>
+          <input id="morningDrink" type="text" />
+        </div>
+        <div class="mt12">
+          <div class="label">Planned evening snack</div>
+          <input id="plannedSnack" type="text" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px">Quick note</div>
+        <textarea id="notes" placeholder="What helped or tripped you up today?"></textarea>
+      </div>
+    </div>
+
+    <div id="statsPage" class="hidden">
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:12px">Statistics</div>
+        <div class="statsgrid">
+          <div class="stat"><div class="k">Days saved</div><div id="daysSaved" class="v">0</div></div>
+          <div class="stat"><div class="k">Strong days</div><div id="strongDays" class="v">0</div></div>
+          <div class="stat"><div class="k">Average score</div><div id="avgScore" class="v">0.0</div></div>
+          <div class="stat"><div class="k">7-day avg</div><div id="avg7" class="v">0.0</div></div>
+          <div class="stat" style="grid-column:1 / -1"><div class="k">Current strong-day streak</div><div id="streak" class="v">0 days</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STORAGE_KEY = "on-top-habit-tracker-html-v1";
+const habits = [
+  { key:"wake", label:"Wake before 07:00", icon:"☀️" },
+  { key:"streaming", label:"No streaming before 16:00", icon:"📺" },
+  { key:"food", label:"Ate well / no binge or takeout", icon:"🍽️" },
+  { key:"training", label:"Training or movement done", icon:"🏃" },
+  { key:"readingAM", label:"Reading session 1 (10+ mins)", icon:"📖" },
+  { key:"readingPM", label:"Reading session 2 (10+ mins)", icon:"📚" },
+  { key:"supplements", label:"Lunch supplements taken", icon:"💊" },
+];
+const initialChecks = Object.fromEntries(habits.map(h => [h.key, false]));
+let state = {
+  selectedDate: todayKey(),
+  checks: {...initialChecks},
+  notes: "",
+  plannedSnack: "Greek yoghurt + honey",
+  morningDrink: "Ginger tea",
+  history: {},
+  currentPage: "tracker",
+  isLocked: false,
+};
+
+function todayKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function formatDateLabel(key){
+  const d = new Date(key + "T12:00:00");
+  return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"});
+}
+function scoreCount(checks){ return Object.values(checks).filter(Boolean).length; }
+function scoreMessage(score){
+  if (score === 7) return "Excellent day";
+  if (score >= 5) return "Strong day";
+  if (score >= 3) return "Solid enough";
+  return "Reset and keep moving";
+}
+function dayStatus(score){
+  if (score >= 6) return {t:`Great · ${score}/7`, c:"status-great"};
+  if (score >= 5) return {t:`Good · ${score}/7`, c:"status-good"};
+  if (score >= 3) return {t:`Okay · ${score}/7`, c:"status-okay"};
+  return {t:`Reset · ${score}/7`, c:"status-reset"};
+}
+function buildWeek(selectedDate){
+  const base = new Date(selectedDate + "T12:00:00");
+  const day = (base.getDay() + 6) % 7;
+  const monday = new Date(base);
+  monday.setDate(base.getDate() - day);
+  const arr = [];
+  for (let i=0;i<7;i++){
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    arr.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
+  }
+  return arr;
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state.history = JSON.parse(raw) || {};
+  }catch(e){}
+  loadEntry(state.selectedDate);
+}
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+}
+function loadEntry(dateKey){
+  state.selectedDate = dateKey;
+  const entry = state.history[dateKey];
+  if (entry){
+    state.checks = {...initialChecks, ...(entry.checks || {})};
+    state.notes = entry.notes || "";
+    state.plannedSnack = entry.plannedSnack || "Greek yoghurt + honey";
+    state.morningDrink = entry.morningDrink || "Ginger tea";
+    state.isLocked = !!entry.locked;
+  } else {
+    state.checks = {...initialChecks};
+    state.notes = "";
+    state.plannedSnack = "Greek yoghurt + honey";
+    state.morningDrink = "Ginger tea";
+    state.isLocked = false;
+  }
+}
+function saveEntry(){
+  const entry = {
+    date: state.selectedDate,
+    checks: state.checks,
+    score: scoreCount(state.checks),
+    notes: state.notes,
+    plannedSnack: state.plannedSnack,
+    morningDrink: state.morningDrink,
+    locked: true,
+    savedAt: new Date().toISOString(),
+  };
+  state.history[state.selectedDate] = entry;
+  state.isLocked = true;
+  persist();
+  document.getElementById("saveMessage").textContent = `Saved and locked for ${formatDateLabel(state.selectedDate)}`;
+  render();
+}
+function unlockEntry(){
+  if (!state.history[state.selectedDate]) return;
+  state.history[state.selectedDate].locked = false;
+  state.isLocked = false;
+  persist();
+  document.getElementById("saveMessage").textContent = `Unlocked ${formatDateLabel(state.selectedDate)} for editing`;
+  render();
+}
+function resetDay(){
+  if (state.isLocked) return;
+  state.checks = {...initialChecks};
+  state.notes = "";
+  state.plannedSnack = "Greek yoghurt + honey";
+  state.morningDrink = "Ginger tea";
+  document.getElementById("saveMessage").textContent = "";
+  render();
+}
+function calcStats(){
+  const entries = Object.entries(state.history).sort((a,b)=>a[0].localeCompare(b[0])).map(([date,entry])=>({date,...entry}));
+  const totalSavedDays = entries.length;
+  const strongDays = entries.filter(e => e.score >= 5).length;
+  const averageScore = totalSavedDays ? (entries.reduce((s,e)=>s+e.score,0)/totalSavedDays).toFixed(1) : "0.0";
+  const last7 = entries.slice(-7);
+  const last7Average = last7.length ? (last7.reduce((s,e)=>s+e.score,0)/last7.length).toFixed(1) : "0.0";
+  let streak=0;
+  let cursor=new Date();
+  while(true){
+    const key=`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,"0")}-${String(cursor.getDate()).padStart(2,"0")}`;
+    const entry=state.history[key];
+    if(!entry || entry.score < 5) break;
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  return {totalSavedDays,strongDays,averageScore,last7Average,streak};
+}
+function renderHabits(){
+  const wrap = document.getElementById("habitsWrap");
+  wrap.innerHTML = "";
+  habits.forEach(h => {
+    const btn = document.createElement("button");
+    btn.className = "habit" + (state.checks[h.key] ? " done" : "");
+    btn.disabled = state.isLocked;
+    btn.innerHTML = `
+      <div class="habit-left">
+        <div class="icon">${h.icon}</div>
+        <div>${h.label}</div>
+      </div>
+      <div>${state.checks[h.key] ? "✓" : "○"}</div>
+    `;
+    btn.onclick = () => {
+      if (state.isLocked) return;
+      state.checks[h.key] = !state.checks[h.key];
+      render();
+    };
+    wrap.appendChild(btn);
+  });
+}
+function renderWeek(){
+  const wrap = document.getElementById("weekStrip");
+  wrap.innerHTML = "";
+  buildWeek(state.selectedDate).forEach(dateKey => {
+    const e = state.history[dateKey];
+    const score = e?.score;
+    const d = new Date(dateKey + "T12:00:00");
+    const el = document.createElement("button");
+    el.className = "day" + (dateKey === state.selectedDate ? " active" : "");
+    el.innerHTML = `<div>${d.toLocaleDateString("en-GB",{weekday:"short"})}</div><strong>${dateKey.slice(-2)}</strong><div>${score != null ? `${score}/7` : "-"}</div>`;
+    el.onclick = () => { loadEntry(dateKey); document.getElementById("saveMessage").textContent = ""; render(); };
+    wrap.appendChild(el);
+  });
+}
+function renderStats(){
+  const s = calcStats();
+  document.getElementById("daysSaved").textContent = s.totalSavedDays;
+  document.getElementById("strongDays").textContent = s.strongDays;
+  document.getElementById("avgScore").textContent = s.averageScore;
+  document.getElementById("avg7").textContent = s.last7Average;
+  document.getElementById("streak").textContent = `${s.streak} days`;
+}
+function render(){
+  const score = scoreCount(state.checks);
+  document.getElementById("dateLabel").textContent = formatDateLabel(state.selectedDate);
+  document.getElementById("dateInput").value = state.selectedDate;
+  document.getElementById("morningDrink").value = state.morningDrink;
+  document.getElementById("plannedSnack").value = state.plannedSnack;
+  document.getElementById("notes").value = state.notes;
+  document.getElementById("morningDrink").disabled = state.isLocked;
+  document.getElementById("plannedSnack").disabled = state.isLocked;
+  document.getElementById("notes").disabled = state.isLocked;
+  document.getElementById("editBtn").disabled = !state.history[state.selectedDate] || !state.isLocked;
+  document.getElementById("progressBar").style.width = `${(score / habits.length) * 100}%`;
+  document.getElementById("scoreMessage").textContent = scoreMessage(score);
+  const ds = dayStatus(score);
+  const pill = document.getElementById("statusPill");
+  pill.className = `pill ${ds.c}`;
+  pill.textContent = ds.t;
+  document.getElementById("lockMessage").textContent = state.isLocked ? "This day is locked. Press “Edit saved day” to make changes." : "";
+  document.getElementById("togglePageBtn").textContent = state.currentPage === "tracker" ? "Stats" : "Tracker";
+  document.getElementById("trackerPage").classList.toggle("hidden", state.currentPage !== "tracker");
+  document.getElementById("statsPage").classList.toggle("hidden", state.currentPage !== "stats");
+  renderHabits();
+  renderWeek();
+  renderStats();
+}
+document.getElementById("togglePageBtn").onclick = () => { state.currentPage = state.currentPage === "tracker" ? "stats" : "tracker"; render(); };
+document.getElementById("resetBtn").onclick = resetDay;
+document.getElementById("saveBtn").onclick = saveEntry;
+document.getElementById("editBtn").onclick = unlockEntry;
+document.getElementById("dateInput").onchange = (e) => { loadEntry(e.target.value); document.getElementById("saveMessage").textContent = ""; render(); };
+document.getElementById("morningDrink").oninput = (e) => { state.morningDrink = e.target.value; };
+document.getElementById("plannedSnack").oninput = (e) => { state.plannedSnack = e.target.value; };
+document.getElementById("notes").oninput = (e) => { state.notes = e.target.value; };
+load();
+render();
+</script>
+</body>
+</html>
